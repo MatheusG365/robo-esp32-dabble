@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+artifacts/
+.venv/
+.venv-flash/
+.venv-device64/
+entrega/
+.env
+.env.*
+docs/referencias/
+output/pdf/

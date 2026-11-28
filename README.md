@@ -1,0 +1,115 @@
+# Robô ESP32 com Dabble
+
+Revisão de 28/11/2026 para o esquema de três alimentações: duas rodas na L298N e motor 3
+direto em fonte própria. O firmware controla **somente as duas rodas** por BLE.
+
+**Estado:** 32/32 testes passaram no Python e no MicroPython virtual. A instalação na
+ESP32 não foi concluída: a placa apresentou falhas de comunicação com a memória durante
+as tentativas de limpeza e escrita. Não há confirmação de funcionamento dos motores reais.
+Consulte o [registro da gravação](docs/gravacao_2026-11-28.md).
+
+![Portas do ESP32 e ligações à L298N](output/imagens/Portas_ESP32_L298N.png)
+
+**O motor 3 não tem GPIO, não usa MOSFET no novo arranjo e não responde ao Dabble.** Ele liga
+ao fechar seu circuito com a bateria. Select, timeout, desconexão e reinício do ESP32 não o
+desligam. Use chave física apropriada à corrente para ligar e parar esse ramo independente.
+
+## Portas necessárias
+
+| ESP32 | L298N | Função |
+| --- | --- | --- |
+| GPIO 14 | ENA | PWM da roda esquerda |
+| GPIO 27 | IN1 | Sentido da roda esquerda |
+| GPIO 26 | IN2 | Sentido da roda esquerda |
+| GPIO 25 | IN3 | Sentido da roda direita |
+| GPIO 33 | IN4 | Sentido da roda direita |
+| GPIO 32 | ENB | PWM da roda direita |
+| GND | Borne GND | Referência comum |
+
+Roda esquerda, ou roda 1: OUT1 e OUT2. Roda direita, ou roda 2: OUT3 e OUT4.
+Remova jumpers ENA e ENB para usar PWM. O jumper do regulador 5V-EN é diferente.
+Use nomes e números da tabela. **GND deve ir ao borne GND, nunca substituir ENB**.
+O desenho acima é lógico: os blocos não indicam a posição física dos pinos na placa.
+Alimentação não é conectada em GPIO de controle.
+
+## Alimentação corrigida
+
+- ESP32: USB de 5 V. Para a bateria nominal de 3,6 V, use módulo de alimentação adequado
+  com saída USB regulada de 5 V. Não conecte a célula diretamente em 3V3, 5V ou VIN.
+  Uma célula recarregável de 3,6/3,7 V pode chegar a 4,2 V carregada; o módulo ESP32 exige
+  alimentação dentro dos limites do fabricante. Use bateria protegida e carregador apropriado.
+- Rodas: fonte compatível com os motores no borne VS, frequentemente marcado 12V, da L298N;
+  negativo no borne GND. O rótulo 12V do borne não define a tensão do motor. Não aplique 9 V
+  no borne 5V da lógica. Confira regulador e jumper 5V-EN do módulo antes de alimentar.
+- Motor 3: fonte independente, chave física e motor em seu circuito próprio. Nenhum fio no
+  ESP32. O negativo desse ramo isolado não precisa ser unido ao GND do ESP32/L298N.
+- Os negativos da alimentação do ESP32 e da L298N precisam compartilhar GND.
+- Confirme a tensão nominal e corrente de partida dos motores. A aparência amarela não
+  comprova que aceitam 9 V. PWM de 60% não garante proteção de um motor incompatível.
+
+Faça as conexões com todas as fontes desligadas. Peça ajuda de um adulto com experiência
+para conferir bateria, polaridade e alimentação antes de ligar.
+
+## Controle Dabble
+
+1. Ligue o ESP32, abra Dabble, conecte por BLE ao **RoboESP32** e abra **Gamepad**.
+2. Comece em modo Digital e solte todos os controles para armar.
+3. Cima: frente; baixo: ré; esquerda/direita: giro no eixo. Duas setas adjacentes fazem curva.
+4. Joystick e acelerômetro também controlam as rodas proporcionalmente.
+5. Soltar setas ou centralizar joystick para as rodas. **Select para as rodas** e exige neutro.
+6. Triângulo, Círculo, Cruz, Quadrado e Start não têm função de acionamento nesta versão.
+
+Velocidade máxima inicial 60%, PWM 1000 Hz, intervalo de reversão 30 ms. Altere DRIVE_SPEED,
+INVERT_LEFT e INVERT_RIGHT em firmware/config.py, se necessário, e reinicie.
+Para o motor 3 girar anti-horário, confira pelo lado do eixo e ajuste a polaridade com a fonte
+desligada. O ESP32 não determina nem altera esse sentido.
+
+## Proteções e limites
+
+Partida, desconexão, overflow, Select e 750 ms sem Gamepad válido desligam as rodas controladas.
+É necessário neutro para rearmar. O Dabble deve repetir estados antes de 750 ms para manter
+movimento contínuo. Versões que enviem só mudanças podem causar parada durante pressão longa.
+O watchdog de 2 s reinicia o ESP32 se o loop travar; em manutenção, ENABLE_WATCHDOG pode ser
+desativado temporariamente. Nenhuma dessas proteções interrompe o motor 3 independente.
+
+A placa ESP-32U fotografada tem conector de antena externa. Confira a antena de 2,4 GHz adequada
+ao módulo para o Bluetooth. Alimentação, rádio e mecanismo reais precisam de teste de bancada.
+
+## Instalar a atualização
+
+Requer ESP32 clássico com MicroPython 1.27.0 ou versão compatível. Se necessário, instale
+o firmware base adequado ao modelo da placa antes de copiar os arquivos.
+
+A ESP32 foi reconhecida posteriormente na COM4, mas a memória flash não respondeu nas
+consultas padrão e pelo bootloader ROM: fabricante 00, dispositivo 0000 e tamanho desconhecido.
+**Esta versão foi testada virtualmente, mas a gravação na placa não foi concluída.**
+Consulte [o registro da tentativa](docs/gravacao_2026-11-28.md). O backup obtido não passou
+na conferência global e não é uma cópia validada para restauração.
+
+Com todas as fontes dos motores desligadas, conecte somente o USB do ESP32 ao computador.
+No Thonny, selecione MicroPython ESP32 e a porta correspondente. Copie todos os sete arquivos
+de firmware/ para a raiz da placa; main.py por último. Se a versão anterior reiniciar durante
+manutenção, primeiro desative ENABLE_WATCHDOG em config.py e reinicie. Restaure True ao terminar.
+Após salvar, reinicie o ESP32 para iniciar o novo main.py.
+
+Se o programa anterior ainda estiver na placa, ele pode manter o recurso antigo do GPIO 23.
+A atualização completa remove essa função. O motor 3 do novo arranjo não deve ter ligação com esse GPIO.
+
+## Testes reproduzíveis
+
+```powershell
+python tools/test.py
+node tools/test_micropython.mjs
+```
+
+Não exigem pip/npm. O runner WASM e o interpretador oficial MicroPython 1.27.0 estão incluídos
+em tools/vendor. Ambas as execuções passaram em 32/32 cenários, com somente GPIO, PWM, BLE e
+relógio virtuais. Consulte docs/validacao.md. O desenho de portas está em output/imagens/.
+
+## Fontes
+
+- Protocolo Dabble: https://github.com/STEMpedia/DabbleESP32/tree/5b630a89b7e44d30da36c93984f7d735020fc040/src
+- MicroPython: https://docs.micropython.org/en/v1.27.0/library/bluetooth.html
+- Alimentação DevKitC, como referência: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html
+- Limites do módulo: https://documentation.espressif.com/esp32-wroom-32d_esp32-wroom-32u_datasheet_en.html
+- L298: https://www.st.com/resource/en/datasheet/l298.pdf

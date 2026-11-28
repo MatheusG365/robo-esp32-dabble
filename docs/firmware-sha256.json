@@ -1,0 +1,9 @@
+{
+  "firmware/app.py": "b8e4a96190ca64c820e2b1ab82b30339062d15dace011054d440d982c1df14ba",
+  "firmware/ble_dabble.py": "70b9ef1466be6f85ba9d7aa8606b6a4834184f490466bc64d52fd82b5c74c538",
+  "firmware/config.py": "ca8c8edbd3b2ce0b1e72f65d826fcf26a7a53d338a9ae07cc22c125fabef0b76",
+  "firmware/dabble_protocol.py": "845abe6425c77a4205c337b7f68180d6d9f125bdee30a5b817e0635670c1b03e",
+  "firmware/hardware.py": "4c5c1214df40820e2c30c54fd1a999499b05c23232b444fe23bdc10a27ee4c08",
+  "firmware/main.py": "c0f2ee7bc1806bd050345bd3eb5ebe1d1e80df3356a265a1adf7dd0c17099ed5",
+  "firmware/robot.py": "3469a40ba3dbb1ebb1e433ef5032a831ade40533bdc50c78e8c26ed1d86a1716"
+}
