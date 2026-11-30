@@ -1,4 +1,9 @@
-"""Servidor BLE com UUIDs usados pelo DabbleESP32 oficial."""
+"""Comunicação Bluetooth BLE do robô com o aplicativo Dabble.
+
+Salve este módulo completo como ble_dabble.py na raiz da ESP32.
+O módulo app.py usa a classe DabbleBLE definida neste arquivo.
+Os UUIDs seguem o DabbleESP32 oficial.
+"""
 import bluetooth
 from machine import disable_irq, enable_irq
 import config
