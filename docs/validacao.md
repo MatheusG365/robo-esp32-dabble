@@ -29,9 +29,17 @@ malformados, fragmentação/concatenação, payload estrangeiro, memória limita
 reversão com PWM zero/30 ms, inversão de roda, UUID/nome anunciado, identificação e cleanup.
 Há regressão explícita para backend BLE que rejeita rxbuf.
 
+## Nova placa e correção em dezembro
+
+Em 01/12/2026, os sete arquivos foram conferidos diretamente na nova ESP32 com
+MicroPython 1.29.0, pela COM5. Sintaxe, saídas paradas, inicialização BLE e execução
+automática passaram. Em 02/12/2026, a correção de frente/ré foi testada nos dois ambientes
+virtuais e instalada na placa, com leitura de hash e teste nativo do controlador.
+Consulte [os resultados e limites da correção](correcao_direcao_2026-12-02.md).
+
 ## Limites
 
-Houve tentativas de limpeza e gravação na ESP32 pela COM4, sem instalação validada.
+Na placa anterior houve tentativas de limpeza e gravação pela COM4, sem instalação validada.
 A memória apresentou falhas de comunicação; a escrita parou em 2%. Consulte
 [o registro das tentativas](gravacao_2026-11-28.md). Não foram confirmados Dabble real,
 rádio, fontes, motores ou corrente nesta revisão. Os 37 testes e a implantação relatados

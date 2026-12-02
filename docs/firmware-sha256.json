@@ -5,5 +5,5 @@
   "firmware/dabble_protocol.py": "845abe6425c77a4205c337b7f68180d6d9f125bdee30a5b817e0635670c1b03e",
   "firmware/hardware.py": "4c5c1214df40820e2c30c54fd1a999499b05c23232b444fe23bdc10a27ee4c08",
   "firmware/main.py": "c0f2ee7bc1806bd050345bd3eb5ebe1d1e80df3356a265a1adf7dd0c17099ed5",
-  "firmware/robot.py": "3469a40ba3dbb1ebb1e433ef5032a831ade40533bdc50c78e8c26ed1d86a1716"
+  "firmware/robot.py": "81b657ca75235ac39872a56c2d5f6244789152943068066dec5773a24e610746"
 }

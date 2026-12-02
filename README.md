@@ -3,10 +3,11 @@
 Revisão de 28/11/2026 para o esquema de três alimentações: duas rodas na L298N e motor 3
 direto em fonte própria. O firmware controla **somente as duas rodas** por BLE.
 
-**Estado:** 32/32 testes passaram no Python e no MicroPython virtual. A instalação na
-ESP32 não foi concluída: a placa apresentou falhas de comunicação com a memória durante
-as tentativas de limpeza e escrita. Não há confirmação de funcionamento dos motores reais.
-Consulte o [registro da gravação](docs/gravacao_2026-11-28.md).
+**Estado em 02/12/2026:** instalado na nova ESP32, com MicroPython 1.29.0. Os sete arquivos
+foram conferidos na placa. A correção de frente/ré foi gravada e relida pela COM5; a
+inicialização automática passou. Os 32 testes passaram no Python e no MicroPython virtual.
+O sentido físico corrigido ainda precisa ser conferido no robô pelo usuário.
+Consulte o [registro da correção](docs/correcao_direcao_2026-12-02.md).
 
 ![Portas do ESP32 e ligações à L298N](output/imagens/Portas_ESP32_L298N.png)
 
@@ -59,6 +60,10 @@ para conferir bateria, polaridade e alimentação antes de ligar.
 5. Soltar setas ou centralizar joystick para as rodas. **Select para as rodas** e exige neutro.
 6. Triângulo, Círculo, Cruz, Quadrado e Start não têm função de acionamento nesta versão.
 
+Frente e ré foram invertidos no eixo de avanço para corrigir o sentido relatado na
+montagem. Os giros de esquerda/direita foram preservados. O ajuste também se aplica ao
+eixo de avanço do joystick e do acelerômetro.
+
 Velocidade máxima inicial 60%, PWM 1000 Hz, intervalo de reversão 30 ms. Altere DRIVE_SPEED,
 INVERT_LEFT e INVERT_RIGHT em firmware/config.py, se necessário, e reinicie.
 Para o motor 3 girar anti-horário, confira pelo lado do eixo e ajuste a polaridade com a fonte
@@ -80,11 +85,10 @@ ao módulo para o Bluetooth. Alimentação, rádio e mecanismo reais precisam de
 Requer ESP32 clássico com MicroPython 1.27.0 ou versão compatível. Se necessário, instale
 o firmware base adequado ao modelo da placa antes de copiar os arquivos.
 
-A ESP32 foi reconhecida posteriormente na COM4, mas a memória flash não respondeu nas
-consultas padrão e pelo bootloader ROM: fabricante 00, dispositivo 0000 e tamanho desconhecido.
-**Esta versão foi testada virtualmente, mas a gravação na placa não foi concluída.**
-Consulte [o registro da tentativa](docs/gravacao_2026-11-28.md). O backup obtido não passou
-na conferência global e não é uma cópia validada para restauração.
+A nova ESP32 foi verificada pela COM5 com MicroPython 1.29.0: arquivos, sintaxe,
+inicialização, saídas inicialmente zeradas e inicialização do serviço BLE passaram.
+Para esta correção, foi necessário atualizar somente firmware/robot.py na placa.
+As falhas da placa anterior permanecem no [registro histórico](docs/gravacao_2026-11-28.md).
 
 Com todas as fontes dos motores desligadas, conecte somente o USB do ESP32 ao computador.
 No Thonny, selecione MicroPython ESP32 e a porta correspondente. Copie todos os sete arquivos

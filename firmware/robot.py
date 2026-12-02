@@ -47,6 +47,8 @@ class RobotController:
                 angle = (direction >> 3) * 15 * pi / 180
                 forward = radius / 7 * sin(angle)
                 turn = radius / 7 * cos(angle)
+        # Corrige frente/ré na montagem, preservando o sentido dos giros laterais.
+        forward = -forward
         left, right = forward + turn, forward - turn
         scale = max(1, abs(left), abs(right))
         self.left = int(round(left / scale * config.DRIVE_SPEED))
