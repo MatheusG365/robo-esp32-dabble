@@ -7,10 +7,13 @@ from ble_dabble import DabbleBLE
 from app import RobotApp
 import config
 
+DEFAULT_COMMAND_TIMEOUT_MS = config.COMMAND_TIMEOUT_MS
+
 def packet(direction=0, buttons=0, mode=1):
     return bytes((255,1,mode,1,2,buttons,direction,0))
 
-def setup():
+def setup(command_timeout_ms=DEFAULT_COMMAND_TIMEOUT_MS):
+    config.COMMAND_TIMEOUT_MS = command_timeout_ms
     reset()
     hardware=MotorHardware()
     radio=BLE()
@@ -67,14 +70,14 @@ def test_select_stops_and_requires_neutral():
     assert hw.left.speed==-60
 
 def test_timeout_exact_750ms_and_rearm():
-    app,hw,radio,_=setup();send(app,radio);send(app,radio,1)
+    app,hw,radio,_=setup(command_timeout_ms=750);send(app,radio);send(app,radio,1)
     clock.advance(749);app.step();assert hw.left.speed==-60
     clock.advance(1);app.step();stopped(hw)
     send(app,radio,1);stopped(hw)
     send(app,radio);send(app,radio,1);assert hw.left.speed==-60
 
 def test_late_command_does_not_hide_timeout():
-    app,hw,radio,_=setup();send(app,radio);send(app,radio,1)
+    app,hw,radio,_=setup(command_timeout_ms=750);send(app,radio);send(app,radio,1)
     clock.advance(751);send(app,radio,1);stopped(hw)
 
 def test_periodic_valid_commands_keep_moving():
@@ -83,14 +86,14 @@ def test_periodic_valid_commands_keep_moving():
         send(app,radio,1);clock.advance(100);app.step();assert hw.left.speed==-60
 
 def test_noise_does_not_renew_command():
-    app,hw,radio,_=setup();send(app,radio);send(app,radio,1)
+    app,hw,radio,_=setup(command_timeout_ms=750);send(app,radio);send(app,radio,1)
     for _ in range(4):
         clock.advance(200);radio.write(b'invalid');app.step()
     stopped(hw)
 
 def test_foreign_and_invalid_frames_do_not_renew_command():
     for data in (bytes.fromhex('ff00030000'),packet(0,64),packet(255,0,2)):
-        app,hw,radio,_=setup();send(app,radio);send(app,radio,1)
+        app,hw,radio,_=setup(command_timeout_ms=750);send(app,radio);send(app,radio,1)
         for _ in range(4):clock.advance(200);radio.write(data);app.step()
         stopped(hw)
 
@@ -180,7 +183,7 @@ def test_wheel_pin_mapping_and_inversion():
     finally:config.INVERT_LEFT=previous
 
 def test_ticks_wrap_does_not_break_timeout():
-    app,hw,radio,_=setup();clock.now=clock.MOD-100
+    app,hw,radio,_=setup(command_timeout_ms=750);clock.now=clock.MOD-100
     send(app,radio);send(app,radio,1);clock.advance(750);app.step();stopped(hw)
 
 def test_nimble_without_rxbuf_option():
@@ -220,6 +223,34 @@ def test_main_exception_closes_outputs():
         except KeyboardInterrupt:pass
         stopped(hw);assert not radio.on
     finally:module.MotorHardware,module.DabbleBLE,module.sleep_ms=previous
+
+def test_held_digital_button_persists_until_release_without_repeated_packets():
+    for direction,expected in ((1,(-60,-60)),(2,(60,60)),(4,(-60,60)),(8,(60,-60))):
+        app,hw,radio,_=setup();send(app,radio);send(app,radio,direction)
+        for delay in (749,1,4250,25000):
+            clock.advance(delay);app.step()
+            assert (hw.left.speed,hw.right.speed)==expected
+        send(app,radio);stopped(hw)
+
+def test_held_analog_state_persists_until_neutral():
+    for mode in (2,3):
+        app,hw,radio,_=setup();send(app,radio,mode=mode)
+        send(app,radio,(6<<3)|7,mode=mode)
+        clock.advance(30000);app.step()
+        assert hw.left.speed==hw.right.speed==-60
+        send(app,radio,0,mode=mode);stopped(hw)
+
+def test_disconnect_and_select_stop_after_long_hold_and_require_neutral():
+    for stop_kind in ('disconnect','select'):
+        app,hw,radio,_=setup();send(app,radio);send(app,radio,1)
+        clock.advance(30000);app.step();assert hw.left.speed==-60
+        if stop_kind=='disconnect':
+            radio.disconnect();app.step();stopped(hw)
+            radio.connect();app.step()
+        else:
+            send(app,radio,1,2);stopped(hw)
+        send(app,radio,1);stopped(hw)
+        send(app,radio);send(app,radio,1);assert hw.left.speed==-60
 
 def run_all():
     names=sorted(n for n in globals() if n.startswith('test_'))

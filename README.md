@@ -4,10 +4,12 @@ Revisão de 28/11/2026 para o esquema de três alimentações: duas rodas na L29
 direto em fonte própria. O firmware controla **somente as duas rodas** por BLE.
 
 **Estado em 02/12/2026:** instalado na nova ESP32, com MicroPython 1.29.0. Os sete arquivos
-foram conferidos na placa. A correção de frente/ré foi gravada e relida pela COM5; a
-inicialização automática passou. Os 32 testes passaram no Python e no MicroPython virtual.
-O sentido físico corrigido ainda precisa ser conferido no robô pelo usuário.
-Consulte o [registro da correção](docs/correcao_direcao_2026-12-02.md).
+foram conferidos na placa. As correções de frente/ré e de manter o botão pressionado
+foram gravadas e relidas pela COM5; a inicialização automática passou. Os 35 testes
+passaram no Python e no MicroPython virtual. O comportamento completo com o celular e
+os motores precisa ser conferido no robô pelo usuário.
+Consulte os registros de [direção](docs/correcao_direcao_2026-12-02.md) e
+[botão pressionado](docs/correcao_botao_segurado_2026-12-02.md).
 
 ![Portas do ESP32 e ligações à L298N](output/imagens/Portas_ESP32_L298N.png)
 
@@ -60,6 +62,10 @@ para conferir bateria, polaridade e alimentação antes de ligar.
 5. Soltar setas ou centralizar joystick para as rodas. **Select para as rodas** e exige neutro.
 6. Triângulo, Círculo, Cruz, Quadrado e Start não têm função de acionamento nesta versão.
 
+O último estado recebido é mantido enquanto a conexão continua ativa: não é necessário
+receber pacotes repetidos ao segurar o botão. O comando de soltar ou centralizar para as
+rodas imediatamente no próximo ciclo do programa.
+
 Frente e ré foram invertidos no eixo de avanço para corrigir o sentido relatado na
 montagem. Os giros de esquerda/direita foram preservados. O ajuste também se aplica ao
 eixo de avanço do joystick e do acelerômetro.
@@ -71,11 +77,16 @@ desligada. O ESP32 não determina nem altera esse sentido.
 
 ## Proteções e limites
 
-Partida, desconexão, overflow, Select e 750 ms sem Gamepad válido desligam as rodas controladas.
-É necessário neutro para rearmar. O Dabble deve repetir estados antes de 750 ms para manter
-movimento contínuo. Versões que enviem só mudanças podem causar parada durante pressão longa.
-O watchdog de 2 s reinicia o ESP32 se o loop travar; em manutenção, ENABLE_WATCHDOG pode ser
-desativado temporariamente. Nenhuma dessas proteções interrompe o motor 3 independente.
+Partida, desconexão BLE, overflow e Select desligam as rodas controladas. É necessário neutro
+para rearmar. COMMAND_TIMEOUT_MS=0 desativa a parada por silêncio entre pacotes, permitindo
+manter o botão pressionado. Um valor positivo, como 750, reativa essa parada para aplicativos
+que transmitam estados periodicamente.
+
+Se o aplicativo travar mantendo a conexão ou o comando de soltar não chegar, o último estado
+pode permanecer ativo. A parada por perda de rádio depende do evento de desconexão BLE,
+que não é necessariamente imediato. Mantenha uma chave de alimentação acessível.
+O watchdog de 2 s reinicia a ESP32 se o loop travar; ele não verifica a idade do comando.
+Nenhuma dessas proteções interrompe o motor 3 independente.
 
 A placa ESP-32U fotografada tem conector de antena externa. Confira a antena de 2,4 GHz adequada
 ao módulo para o Bluetooth. Alimentação, rádio e mecanismo reais precisam de teste de bancada.
@@ -87,7 +98,7 @@ o firmware base adequado ao modelo da placa antes de copiar os arquivos.
 
 A nova ESP32 foi verificada pela COM5 com MicroPython 1.29.0: arquivos, sintaxe,
 inicialização, saídas inicialmente zeradas e inicialização do serviço BLE passaram.
-Para esta correção, foi necessário atualizar somente firmware/robot.py na placa.
+Para a correção de botão pressionado, foram atualizados firmware/robot.py e firmware/config.py.
 As falhas da placa anterior permanecem no [registro histórico](docs/gravacao_2026-11-28.md).
 
 Com todas as fontes dos motores desligadas, conecte somente o USB do ESP32 ao computador.

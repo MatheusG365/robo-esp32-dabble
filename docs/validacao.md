@@ -37,6 +37,11 @@ automática passaram. Em 02/12/2026, a correção de frente/ré foi testada nos 
 virtuais e instalada na placa, com leitura de hash e teste nativo do controlador.
 Consulte [os resultados e limites da correção](correcao_direcao_2026-12-02.md).
 
+Depois foi corrigida a interrupção ao manter um botão pressionado. A suíte atual passou
+em 35/35 cenários nos dois ambientes. A atualização foi gravada e relida na COM5 e o
+programa também passou no teste nativo com relógio e hardware substituídos.
+Consulte [a validação e os limites desse comportamento](correcao_botao_segurado_2026-12-02.md).
+
 ## Limites
 
 Na placa anterior houve tentativas de limpeza e gravação pela COM4, sem instalação validada.

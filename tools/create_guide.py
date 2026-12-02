@@ -100,13 +100,15 @@ p('Se a versão antiga reiniciar durante manutenção, desative temporariamente 
   'em config.py e reinicie; restaure True ao terminar. Para inverter uma roda que anda ao '
   'contrário, ajuste INVERT_LEFT ou INVERT_RIGHT e reinicie.','small')
 p('Proteções e resultado dos testes','h')
-p('750 ms sem comando válido, desconexão, overflow e Select desligam somente as rodas. '
-  'É necessário neutro para rearmar. O Dabble precisa repetir os estados antes de 750 ms '
-  'para manter movimento contínuo. O watchdog reinicia o ESP32 se o loop travar.')
-p('<b>32 de 32 cenários passaram no Python e no MicroPython 1.27.0 WebAssembly.</b> '
-  'GPIOs, PWM, BLE e relógio foram simulados. As tentativas de gravar o ESP32 pela COM4 '
-  'falharam na comunicação com a memória; a instalação não foi concluída. Rádio, aplicativo e circuito real '
-  'continuam dependendo de teste físico.','small')
+p('O comando permanece ativo até chegar a liberação do botão ou uma condição de parada. '
+  'Desconexão, overflow e Select param as rodas; é necessário neutro para rearmar. '
+  'COMMAND_TIMEOUT_MS=0 permite segurar sem pacotes repetidos. Se o aplicativo travar '
+  'mantendo a conexão, o último estado pode persistir; mantenha uma chave física acessível. '
+  'O watchdog cobre travamento do loop, não eventos perdidos do celular.')
+p('<b>35 de 35 cenários passaram no Python e no MicroPython 1.27.0 WebAssembly.</b> '
+  'A correção foi instalada na nova ESP32 com MicroPython 1.29.0 e passou no teste nativo '
+  'com relógio e hardware substituídos. Rádio, aplicativo e motores reais ainda precisam '
+  'de conferência física.','small')
 p('Referências oficiais','h')
 p('<link href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html">Alimentação DevKitC da Espressif</link> · '
   '<link href="https://documentation.espressif.com/esp32-wroom-32d_esp32-wroom-32u_datasheet_en.html">Limites do módulo ESP32</link> · '

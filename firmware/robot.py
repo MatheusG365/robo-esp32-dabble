@@ -17,7 +17,8 @@ class RobotController:
         self.last_command = None
 
     def expire(self, now):
-        if self.last_command is not None and ticks_diff(now, self.last_command) >= config.COMMAND_TIMEOUT_MS:
+        timeout = config.COMMAND_TIMEOUT_MS
+        if timeout > 0 and self.last_command is not None and ticks_diff(now, self.last_command) >= timeout:
             self.stop()
             return True
         return False
