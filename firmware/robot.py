@@ -37,9 +37,19 @@ class RobotController:
             if neutral:
                 self.armed = True
             return
+        speed = config.DRIVE_SPEED
         if mode == 1:
-            forward = int(bool(direction & 1)) - int(bool(direction & 2))
-            turn = int(bool(direction & 8)) - int(bool(direction & 4))
+            # Setas têm prioridade, inclusive quando os dois grupos estão pressionados.
+            selected = direction
+            if not selected:
+                selected = (int(bool(buttons & 4)) |
+                            (int(bool(buttons & 16)) << 1) |
+                            (int(bool(buttons & 32)) << 2) |
+                            (int(bool(buttons & 8)) << 3))
+                if selected:
+                    speed = config.FAST_DRIVE_SPEED
+            forward = int(bool(selected & 1)) - int(bool(selected & 2))
+            turn = int(bool(selected & 8)) - int(bool(selected & 4))
         else:
             radius = direction & 7
             if radius <= config.JOYSTICK_DEADZONE:
@@ -52,5 +62,5 @@ class RobotController:
         forward = -forward
         left, right = forward + turn, forward - turn
         scale = max(1, abs(left), abs(right))
-        self.left = int(round(left / scale * config.DRIVE_SPEED))
-        self.right = int(round(right / scale * config.DRIVE_SPEED))
+        self.left = int(round(left / scale * speed))
+        self.right = int(round(right / scale * speed))

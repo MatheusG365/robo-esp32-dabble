@@ -3,13 +3,14 @@
 Revisão de 28/11/2026 para o esquema de três alimentações: duas rodas na L298N e motor 3
 direto em fonte própria. O firmware controla **somente as duas rodas** por BLE.
 
-**Estado em 02/12/2026:** instalado na nova ESP32, com MicroPython 1.29.0. Os sete arquivos
-foram conferidos na placa. As correções de frente/ré e de manter o botão pressionado
-foram gravadas e relidas pela COM5; a inicialização automática passou. Os 35 testes
-passaram no Python e no MicroPython virtual. O comportamento completo com o celular e
-os motores precisa ser conferido no robô pelo usuário.
-Consulte os registros de [direção](docs/correcao_direcao_2026-12-02.md) e
-[botão pressionado](docs/correcao_botao_segurado_2026-12-02.md).
+**Estado em 04/12/2026:** instalado na ESP32 com MicroPython 1.29.0. Setas a 60% e
+símbolos a 100% do PWM no Gamepad Digital. Os arquivos atualizados foram gravados e
+relidos na COM5; o teste nativo e a inicialização automática passaram. Os 41 testes
+passaram no Python e no MicroPython virtual. Os motores não foram acionados durante
+essa atualização; o comportamento físico deve ser conferido pelo usuário.
+Consulte os registros de [direção](docs/correcao_direcao_2026-12-02.md),
+[botão pressionado](docs/correcao_botao_segurado_2026-12-02.md) e
+[duas velocidades](docs/duas_velocidades_2026-12-04.md).
 
 ![Portas do ESP32 e ligações à L298N](output/imagens/Portas_ESP32_L298N.png)
 
@@ -57,10 +58,22 @@ para conferir bateria, polaridade e alimentação antes de ligar.
 
 1. Ligue o ESP32, abra Dabble, conecte por BLE ao **RoboESP32** e abra **Gamepad**.
 2. Comece em modo Digital e solte todos os controles para armar.
-3. Cima: frente; baixo: ré; esquerda/direita: giro no eixo. Duas setas adjacentes fazem curva.
-4. Joystick e acelerômetro também controlam as rodas proporcionalmente.
-5. Soltar setas ou centralizar joystick para as rodas. **Select para as rodas** e exige neutro.
-6. Triângulo, Círculo, Cruz, Quadrado e Start não têm função de acionamento nesta versão.
+3. As setas da esquerda movem as rodas a **60%** do PWM; os símbolos da direita a **100%**.
+4. Joystick e acelerômetro continuam proporcionais, limitados a 60%.
+5. Solte todos os controles de movimento ou centralize o joystick para parar as rodas.
+6. **Select para as rodas** e exige neutro para rearmar. Start não aciona motores.
+
+| Movimento | Setas: 60% | Símbolos: 100% |
+| --- | --- | --- |
+| Frente | Cima | Triângulo |
+| Ré | Baixo | X / Cruz |
+| Giro à esquerda | Esquerda | Quadrado |
+| Giro à direita | Direita | Círculo |
+
+Duas direções adjacentes do mesmo grupo fazem curvas. Se os dois grupos forem
+pressionados juntos, as setas de 60% têm prioridade. Direções opostas do grupo escolhido
+se anulam. Os símbolos de movimento só atuam no modo Digital.
+Os percentuais são do PWM, não uma medição da velocidade mecânica ou de RPM.
 
 O último estado recebido é mantido enquanto a conexão continua ativa: não é necessário
 receber pacotes repetidos ao segurar o botão. O comando de soltar ou centralizar para as
@@ -70,8 +83,9 @@ Frente e ré foram invertidos no eixo de avanço para corrigir o sentido relatad
 montagem. Os giros de esquerda/direita foram preservados. O ajuste também se aplica ao
 eixo de avanço do joystick e do acelerômetro.
 
-Velocidade máxima inicial 60%, PWM 1000 Hz, intervalo de reversão 30 ms. Altere DRIVE_SPEED,
-INVERT_LEFT e INVERT_RIGHT em firmware/config.py, se necessário, e reinicie.
+DRIVE_SPEED=60 limita as setas e o joystick; FAST_DRIVE_SPEED=100 define os símbolos.
+PWM de 1000 Hz e intervalo de reversão de 30 ms. Ajustes de velocidade e inversão de
+cada roda ficam em firmware/config.py; reinicie após alterá-los.
 Para o motor 3 girar anti-horário, confira pelo lado do eixo e ajuste a polaridade com a fonte
 desligada. O ESP32 não determina nem altera esse sentido.
 
@@ -98,7 +112,7 @@ o firmware base adequado ao modelo da placa antes de copiar os arquivos.
 
 A nova ESP32 foi verificada pela COM5 com MicroPython 1.29.0: arquivos, sintaxe,
 inicialização, saídas inicialmente zeradas e inicialização do serviço BLE passaram.
-Para a correção de botão pressionado, foram atualizados firmware/robot.py e firmware/config.py.
+Para as duas velocidades, foram atualizados firmware/config.py e firmware/robot.py.
 As falhas da placa anterior permanecem no [registro histórico](docs/gravacao_2026-11-28.md).
 
 Com todas as fontes dos motores desligadas, conecte somente o USB do ESP32 ao computador.

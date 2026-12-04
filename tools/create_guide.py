@@ -66,11 +66,13 @@ table(['Motor','Conexão'],[
 ],[178,329])
 p('Controles no aplicativo','h')
 p('Conecte por BLE ao <b>RoboESP32</b>, abra Gamepad Digital e solte os controles para armar. '
-  'Cima: frente; baixo: ré; esquerda e direita: giro no eixo. Duas setas adjacentes fazem curva. '
-  'Joystick e acelerômetro também controlam as rodas.')
-p('Soltar setas ou centralizar joystick para as rodas. Select para as rodas e exige neutro '
-  'para rearmar. Start, Triângulo, Círculo, Cruz e Quadrado não acionam motores. '
-  'Velocidade inicial: 60%; PWM: 1.000 Hz; intervalo de reversão: 30 ms.','small')
+  'Setas a 60%: cima avança, baixo dá ré, esquerda e direita giram no eixo. '
+  'Símbolos a 100%: Triângulo avança, X dá ré, Quadrado gira à esquerda e Círculo à direita. '
+  'Combinações adjacentes fazem curvas. Joystick e acelerômetro permanecem limitados a 60%.')
+p('Soltar os controles de movimento para as rodas. Select para as rodas e exige neutro '
+  'para rearmar; Start não aciona motores. Se ambos os grupos forem pressionados, '
+  'as setas de 60% têm prioridade. Percentuais do PWM; frequência de 1.000 Hz e '
+  'intervalo de reversão de 30 ms.','small')
 
 story.append(PageBreak())
 p('Alimentação e instalação','title')
@@ -105,7 +107,7 @@ p('O comando permanece ativo até chegar a liberação do botão ou uma condiç�
   'COMMAND_TIMEOUT_MS=0 permite segurar sem pacotes repetidos. Se o aplicativo travar '
   'mantendo a conexão, o último estado pode persistir; mantenha uma chave física acessível. '
   'O watchdog cobre travamento do loop, não eventos perdidos do celular.')
-p('<b>35 de 35 cenários passaram no Python e no MicroPython 1.27.0 WebAssembly.</b> '
+p('<b>41 de 41 cenários passaram no Python e no MicroPython 1.27.0 WebAssembly.</b> '
   'A correção foi instalada na nova ESP32 com MicroPython 1.29.0 e passou no teste nativo '
   'com relógio e hardware substituídos. Rádio, aplicativo e motores reais ainda precisam '
   'de conferência física.','small')

@@ -7,7 +7,8 @@ IN3 = 25
 IN4 = 33
 ENB = 32
 
-DRIVE_SPEED = 60             # Percentual máximo inicial; ajustar após teste com rodas suspensas.
+DRIVE_SPEED = 60             # Setas e joystick: porcentagem do PWM máximo.
+FAST_DRIVE_SPEED = 100       # Triângulo, X, quadrado e círculo no modo Digital.
 INVERT_LEFT = False          # Trocar para True se esta roda andar ao contrário.
 INVERT_RIGHT = False
 PWM_HZ = 1000

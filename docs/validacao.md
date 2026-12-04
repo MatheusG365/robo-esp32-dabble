@@ -42,6 +42,11 @@ em 35/35 cenários nos dois ambientes. A atualização foi gravada e relida na C
 programa também passou no teste nativo com relógio e hardware substituídos.
 Consulte [a validação e os limites desse comportamento](correcao_botao_segurado_2026-12-02.md).
 
+Em 04/12/2026 foram adicionados os símbolos a 100% do PWM, mantendo as setas a 60%.
+A suíte passou em 41/41 cenários nos dois ambientes. A atualização foi gravada na COM5,
+conferida por hash e testada na ESP32 com relógio e hardware substituídos.
+Veja [os controles, critérios e limites](duas_velocidades_2026-12-04.md).
+
 ## Limites
 
 Na placa anterior houve tentativas de limpeza e gravação pela COM4, sem instalação validada.

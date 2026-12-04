@@ -54,11 +54,13 @@ def test_release_stops_wheels():
 def test_conflicting_directions_are_neutral():
     app,hw,radio,_=setup();send(app,radio);send(app,radio,15);stopped(hw)
 
-def test_triangle_and_unused_buttons_never_control_motor3():
+def test_start_is_ignored_and_face_buttons_never_control_motor3():
     for buttons in (1,4,8,16,32,4|8|16|32):
         app,hw,radio,_=setup();send(app,radio);send(app,radio,0,buttons)
-        stopped(hw)
+        if buttons in (1,4|8|16|32):
+            stopped(hw)
         send(app,radio,1,buttons)
+        clock.advance(config.REVERSE_DELAY_MS);app.step()
         assert hw.left.speed==hw.right.speed==-60
         assert 23 not in Pin.pins
 
@@ -251,6 +253,54 @@ def test_disconnect_and_select_stop_after_long_hold_and_require_neutral():
             send(app,radio,1,2);stopped(hw)
         send(app,radio,1);stopped(hw)
         send(app,radio);send(app,radio,1);assert hw.left.speed==-60
+
+def test_fast_face_buttons_eight_directions_and_pwm():
+    for buttons,expected in ((4,(-100,-100)),(16,(100,100)),(32,(-100,100)),(8,(100,-100)),
+                             (4|32,(-100,0)),(4|8,(0,-100)),(16|32,(0,100)),(16|8,(100,0))):
+        app,hw,radio,_=setup();send(app,radio);send(app,radio,0,buttons)
+        assert (hw.left.speed,hw.right.speed)==expected
+        assert PWM.instances[14].duty==abs(expected[0])*65535//100
+        assert PWM.instances[32].duty==abs(expected[1])*65535//100
+        assert 23 not in Pin.pins
+
+def test_fast_buttons_require_initial_neutral_and_select_rearm():
+    app,hw,radio,_=setup();send(app,radio,0,4);stopped(hw)
+    send(app,radio);send(app,radio,0,4);assert hw.left.speed==hw.right.speed==-100
+    send(app,radio,0,4|2);stopped(hw)
+    send(app,radio,0,4);stopped(hw)
+    send(app,radio);send(app,radio,0,4);assert hw.left.speed==hw.right.speed==-100
+
+def test_arrows_have_priority_and_speed_changes_while_held():
+    app,hw,radio,_=setup();send(app,radio);send(app,radio,0,4)
+    assert hw.left.speed==hw.right.speed==-100
+    send(app,radio,1,4);assert hw.left.speed==hw.right.speed==-60
+    assert PWM.instances[14].duty==PWM.instances[32].duty==60*65535//100
+    send(app,radio,0,4);assert hw.left.speed==hw.right.speed==-100
+    send(app,radio);stopped(hw)
+
+def test_conflicting_slow_and_fast_commands_cancel_axes():
+    for direction,buttons in ((3,4),(12,4),(15,4),(0,4|16),(0,32|8),(0,4|16|32|8)):
+        app,hw,radio,_=setup();send(app,radio);send(app,radio,direction,buttons);stopped(hw)
+
+def test_fast_hold_release_disconnect_and_select_stop():
+    for buttons,expected in ((4,(-100,-100)),(16,(100,100)),(32,(-100,100)),(8,(100,-100))):
+        for stop_kind in ('release','disconnect','select'):
+            app,hw,radio,_=setup();send(app,radio);send(app,radio,0,buttons)
+            clock.advance(30000);app.step();assert (hw.left.speed,hw.right.speed)==expected
+            if stop_kind=='disconnect':
+                radio.disconnect();app.step()
+            elif stop_kind=='select':
+                send(app,radio,0,buttons|2)
+            else:
+                send(app,radio)
+            stopped(hw)
+
+def test_face_buttons_do_not_override_analog_modes():
+    for mode in (2,3):
+        app,hw,radio,_=setup();send(app,radio,mode=mode)
+        send(app,radio,(6<<3)|7,4,mode=mode)
+        assert hw.left.speed==hw.right.speed==-60
+        send(app,radio,0,4,mode=mode);stopped(hw)
 
 def run_all():
     names=sorted(n for n in globals() if n.startswith('test_'))
