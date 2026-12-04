@@ -3,14 +3,14 @@
 Revisão de 28/11/2026 para o esquema de três alimentações: duas rodas na L298N e motor 3
 direto em fonte própria. O firmware controla **somente as duas rodas** por BLE.
 
-**Estado em 04/12/2026:** instalado na ESP32 com MicroPython 1.29.0. Setas a 60% e
+**Estado em 04/12/2026:** instalado na ESP32 com MicroPython 1.29.0. Setas a 30% e
 símbolos a 100% do PWM no Gamepad Digital. Os arquivos atualizados foram gravados e
 relidos na COM5; o teste nativo e a inicialização automática passaram. Os 41 testes
 passaram no Python e no MicroPython virtual. Os motores não foram acionados durante
 essa atualização; o comportamento físico deve ser conferido pelo usuário.
 Consulte os registros de [direção](docs/correcao_direcao_2026-12-02.md),
 [botão pressionado](docs/correcao_botao_segurado_2026-12-02.md) e
-[duas velocidades](docs/duas_velocidades_2026-12-04.md).
+[duas velocidades](docs/duas_velocidades_2026-12-04.md) e [setas a 30%](docs/setas_30_2026-12-04.md).
 
 ![Portas do ESP32 e ligações à L298N](output/imagens/Portas_ESP32_L298N.png)
 
@@ -58,12 +58,12 @@ para conferir bateria, polaridade e alimentação antes de ligar.
 
 1. Ligue o ESP32, abra Dabble, conecte por BLE ao **RoboESP32** e abra **Gamepad**.
 2. Comece em modo Digital e solte todos os controles para armar.
-3. As setas da esquerda movem as rodas a **60%** do PWM; os símbolos da direita a **100%**.
+3. As setas da esquerda movem as rodas a **30%** do PWM; os símbolos da direita a **100%**.
 4. Joystick e acelerômetro continuam proporcionais, limitados a 60%.
 5. Solte todos os controles de movimento ou centralize o joystick para parar as rodas.
 6. **Select para as rodas** e exige neutro para rearmar. Start não aciona motores.
 
-| Movimento | Setas: 60% | Símbolos: 100% |
+| Movimento | Setas: 30% | Símbolos: 100% |
 | --- | --- | --- |
 | Frente | Cima | Triângulo |
 | Ré | Baixo | X / Cruz |
@@ -71,7 +71,7 @@ para conferir bateria, polaridade e alimentação antes de ligar.
 | Giro à direita | Direita | Círculo |
 
 Duas direções adjacentes do mesmo grupo fazem curvas. Se os dois grupos forem
-pressionados juntos, as setas de 60% têm prioridade. Direções opostas do grupo escolhido
+pressionados juntos, as setas de 30% têm prioridade. Direções opostas do grupo escolhido
 se anulam. Os símbolos de movimento só atuam no modo Digital.
 Os percentuais são do PWM, não uma medição da velocidade mecânica ou de RPM.
 
@@ -83,7 +83,8 @@ Frente e ré foram invertidos no eixo de avanço para corrigir o sentido relatad
 montagem. Os giros de esquerda/direita foram preservados. O ajuste também se aplica ao
 eixo de avanço do joystick e do acelerômetro.
 
-DRIVE_SPEED=60 limita as setas e o joystick; FAST_DRIVE_SPEED=100 define os símbolos.
+ARROW_DRIVE_SPEED=30 limita somente as setas; DRIVE_SPEED=60 mantém o joystick e
+o acelerômetro a 60%; FAST_DRIVE_SPEED=100 define os símbolos.
 PWM de 1000 Hz e intervalo de reversão de 30 ms. Ajustes de velocidade e inversão de
 cada roda ficam em firmware/config.py; reinicie após alterá-los.
 Para o motor 3 girar anti-horário, confira pelo lado do eixo e ajuste a polaridade com a fonte

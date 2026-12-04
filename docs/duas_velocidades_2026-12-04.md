@@ -1,5 +1,9 @@
 # Gamepad com dois grupos de velocidade — 04/12/2026
 
+**Atualização posterior:** as setas foram reduzidas de 60% para 30%, preservando os símbolos
+em 100% e os modos analógicos em 60%. Veja [a configuração atual](setas_30_2026-12-04.md).
+Os percentuais e testes abaixo registram a implementação inicial de dois grupos.
+
 No Gamepad Digital do Dabble, o grupo de setas da esquerda usa 60% do PWM e os quatro
 símbolos da direita usam 100%. Ambos controlam as duas rodas; nenhum aciona o motor 3.
 

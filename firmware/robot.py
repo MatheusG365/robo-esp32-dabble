@@ -39,6 +39,7 @@ class RobotController:
             return
         speed = config.DRIVE_SPEED
         if mode == 1:
+            speed = config.ARROW_DRIVE_SPEED
             # Setas têm prioridade, inclusive quando os dois grupos estão pressionados.
             selected = direction
             if not selected:

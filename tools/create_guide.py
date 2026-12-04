@@ -66,12 +66,12 @@ table(['Motor','Conexão'],[
 ],[178,329])
 p('Controles no aplicativo','h')
 p('Conecte por BLE ao <b>RoboESP32</b>, abra Gamepad Digital e solte os controles para armar. '
-  'Setas a 60%: cima avança, baixo dá ré, esquerda e direita giram no eixo. '
+  'Setas a 30%: cima avança, baixo dá ré, esquerda e direita giram no eixo. '
   'Símbolos a 100%: Triângulo avança, X dá ré, Quadrado gira à esquerda e Círculo à direita. '
   'Combinações adjacentes fazem curvas. Joystick e acelerômetro permanecem limitados a 60%.')
 p('Soltar os controles de movimento para as rodas. Select para as rodas e exige neutro '
   'para rearmar; Start não aciona motores. Se ambos os grupos forem pressionados, '
-  'as setas de 60% têm prioridade. Percentuais do PWM; frequência de 1.000 Hz e '
+  'as setas de 30% têm prioridade. Percentuais do PWM; frequência de 1.000 Hz e '
   'intervalo de reversão de 30 ms.','small')
 
 story.append(PageBreak())

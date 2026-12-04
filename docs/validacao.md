@@ -47,6 +47,10 @@ A suíte passou em 41/41 cenários nos dois ambientes. A atualização foi grava
 conferida por hash e testada na ESP32 com relógio e hardware substituídos.
 Veja [os controles, critérios e limites](duas_velocidades_2026-12-04.md).
 
+Depois, somente as setas foram reduzidas para 30%, preservando símbolos a 100% e modos
+analógicos a 60%. Os 41 testes passaram novamente nos dois ambientes; a atualização foi
+gravada e relida na COM5, com inicialização normal. Veja [a verificação](setas_30_2026-12-04.md).
+
 ## Limites
 
 Na placa anterior houve tentativas de limpeza e gravação pela COM4, sem instalação validada.

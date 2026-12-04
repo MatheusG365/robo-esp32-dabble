@@ -40,11 +40,11 @@ def test_neutral_required_before_motion():
     app,hw,radio,_=setup()
     send(app,radio,1);stopped(hw)
     send(app,radio);send(app,radio,1)
-    assert hw.left.speed==hw.right.speed==-60
+    assert hw.left.speed==hw.right.speed==-30
 
 def test_eight_digital_directions():
-    for direction,expected in ((1,(-60,-60)),(2,(60,60)),(4,(-60,60)),(8,(60,-60)),
-                               (5,(-60,0)),(9,(0,-60)),(6,(0,60)),(10,(60,0))):
+    for direction,expected in ((1,(-30,-30)),(2,(30,30)),(4,(-30,30)),(8,(30,-30)),
+                               (5,(-30,0)),(9,(0,-30)),(6,(0,30)),(10,(30,0))):
         app,hw,radio,_=setup();send(app,radio);send(app,radio,direction)
         assert (hw.left.speed,hw.right.speed)==expected
 
@@ -61,7 +61,7 @@ def test_start_is_ignored_and_face_buttons_never_control_motor3():
             stopped(hw)
         send(app,radio,1,buttons)
         clock.advance(config.REVERSE_DELAY_MS);app.step()
-        assert hw.left.speed==hw.right.speed==-60
+        assert hw.left.speed==hw.right.speed==-30
         assert 23 not in Pin.pins
 
 def test_select_stops_and_requires_neutral():
@@ -69,14 +69,14 @@ def test_select_stops_and_requires_neutral():
     send(app,radio,1,2);stopped(hw)
     send(app,radio,1);stopped(hw)
     send(app,radio);send(app,radio,1)
-    assert hw.left.speed==-60
+    assert hw.left.speed==-30
 
 def test_timeout_exact_750ms_and_rearm():
     app,hw,radio,_=setup(command_timeout_ms=750);send(app,radio);send(app,radio,1)
-    clock.advance(749);app.step();assert hw.left.speed==-60
+    clock.advance(749);app.step();assert hw.left.speed==-30
     clock.advance(1);app.step();stopped(hw)
     send(app,radio,1);stopped(hw)
-    send(app,radio);send(app,radio,1);assert hw.left.speed==-60
+    send(app,radio);send(app,radio,1);assert hw.left.speed==-30
 
 def test_late_command_does_not_hide_timeout():
     app,hw,radio,_=setup(command_timeout_ms=750);send(app,radio);send(app,radio,1)
@@ -85,7 +85,7 @@ def test_late_command_does_not_hide_timeout():
 def test_periodic_valid_commands_keep_moving():
     app,hw,radio,_=setup();send(app,radio)
     for _ in range(20):
-        send(app,radio,1);clock.advance(100);app.step();assert hw.left.speed==-60
+        send(app,radio,1);clock.advance(100);app.step();assert hw.left.speed==-30
 
 def test_noise_does_not_renew_command():
     app,hw,radio,_=setup(command_timeout_ms=750);send(app,radio);send(app,radio,1)
@@ -109,13 +109,13 @@ def test_reconnect_discards_old_commands():
     radio.write(packet(1));radio.disconnect();radio.connect();app.step();stopped(hw)
     assert app.robot.last_command is None
     send(app,radio,1);stopped(hw)
-    send(app,radio);send(app,radio,1);assert hw.left.speed==-60
+    send(app,radio);send(app,radio,1);assert hw.left.speed==-30
 
 def test_rx_overflow_stops():
     app,hw,radio,_=setup();send(app,radio);send(app,radio,1)
     radio.write(packet(1)*40);app.step();stopped(hw)
     send(app,radio,1);stopped(hw)
-    send(app,radio);send(app,radio,1);assert hw.left.speed==-60
+    send(app,radio);send(app,radio,1);assert hw.left.speed==-30
 
 def test_second_client_cannot_control():
     app,hw,radio,_=setup();send(app,radio)
@@ -125,7 +125,7 @@ def test_second_client_cannot_control():
 def test_fragmented_and_concatenated_packets():
     app,hw,radio,_=setup();send(app,radio)
     for value in packet(1):radio.write(bytes((value,)));app.step()
-    assert hw.left.speed==-60
+    assert hw.left.speed==-30
     radio.write(packet()+packet(1)+packet());app.step();stopped(hw)
 
 def test_partial_frame_expires():
@@ -173,14 +173,14 @@ def test_reverse_delay_and_pwm_zero():
     Pin.events[:]=[];send(app,radio,2);stopped(hw)
     assert Pin.events[0]==('pwm',14,0)
     clock.advance(29);app.step();stopped(hw)
-    clock.advance(1);app.step();assert hw.left.speed==hw.right.speed==60
+    clock.advance(1);app.step();assert hw.left.speed==hw.right.speed==30
 
 def test_wheel_pin_mapping_and_inversion():
     previous=config.INVERT_LEFT
     try:
         config.INVERT_LEFT=True
         app,hw,radio,_=setup();send(app,radio);send(app,radio,1)
-        assert hw.left.speed==60 and hw.right.speed==-60
+        assert hw.left.speed==30 and hw.right.speed==-30
         assert (Pin.pins[27],Pin.pins[26],Pin.pins[25],Pin.pins[33])==(1,0,0,1)
     finally:config.INVERT_LEFT=previous
 
@@ -217,7 +217,7 @@ def test_main_exception_closes_outputs():
     _,hw,radio,link=setup();radio.write(packet()+packet(1))
     previous=(module.MotorHardware,module.DabbleBLE,module.sleep_ms)
     def stop_loop(ms):
-        assert hw.left.speed==-60
+        assert hw.left.speed==-30
         raise KeyboardInterrupt()
     try:
         module.MotorHardware=lambda:hw;module.DabbleBLE=lambda:link;module.sleep_ms=stop_loop
@@ -227,7 +227,7 @@ def test_main_exception_closes_outputs():
     finally:module.MotorHardware,module.DabbleBLE,module.sleep_ms=previous
 
 def test_held_digital_button_persists_until_release_without_repeated_packets():
-    for direction,expected in ((1,(-60,-60)),(2,(60,60)),(4,(-60,60)),(8,(60,-60))):
+    for direction,expected in ((1,(-30,-30)),(2,(30,30)),(4,(-30,30)),(8,(30,-30))):
         app,hw,radio,_=setup();send(app,radio);send(app,radio,direction)
         for delay in (749,1,4250,25000):
             clock.advance(delay);app.step()
@@ -245,14 +245,14 @@ def test_held_analog_state_persists_until_neutral():
 def test_disconnect_and_select_stop_after_long_hold_and_require_neutral():
     for stop_kind in ('disconnect','select'):
         app,hw,radio,_=setup();send(app,radio);send(app,radio,1)
-        clock.advance(30000);app.step();assert hw.left.speed==-60
+        clock.advance(30000);app.step();assert hw.left.speed==-30
         if stop_kind=='disconnect':
             radio.disconnect();app.step();stopped(hw)
             radio.connect();app.step()
         else:
             send(app,radio,1,2);stopped(hw)
         send(app,radio,1);stopped(hw)
-        send(app,radio);send(app,radio,1);assert hw.left.speed==-60
+        send(app,radio);send(app,radio,1);assert hw.left.speed==-30
 
 def test_fast_face_buttons_eight_directions_and_pwm():
     for buttons,expected in ((4,(-100,-100)),(16,(100,100)),(32,(-100,100)),(8,(100,-100)),
@@ -273,8 +273,8 @@ def test_fast_buttons_require_initial_neutral_and_select_rearm():
 def test_arrows_have_priority_and_speed_changes_while_held():
     app,hw,radio,_=setup();send(app,radio);send(app,radio,0,4)
     assert hw.left.speed==hw.right.speed==-100
-    send(app,radio,1,4);assert hw.left.speed==hw.right.speed==-60
-    assert PWM.instances[14].duty==PWM.instances[32].duty==60*65535//100
+    send(app,radio,1,4);assert hw.left.speed==hw.right.speed==-30
+    assert PWM.instances[14].duty==PWM.instances[32].duty==30*65535//100
     send(app,radio,0,4);assert hw.left.speed==hw.right.speed==-100
     send(app,radio);stopped(hw)
 
